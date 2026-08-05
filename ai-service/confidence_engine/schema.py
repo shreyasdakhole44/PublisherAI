@@ -30,6 +30,7 @@ class EvaluatedFinding(BaseModel):
     confidence: ConfidenceScore
     requires_human_review: bool
     routing_reason: Optional[str] = None
+    resolved_label: Optional[str] = None
     raw_finding: Dict[str, Any]
 
 class AuditConfidenceReport(BaseModel):

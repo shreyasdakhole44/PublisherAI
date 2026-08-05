@@ -27,6 +27,8 @@ class Section4_FinalFileRecommendation(BaseModel):
     compliance_score: Optional[float] = None
     headline_summary: str
     reasoning_bullets: List[str]
+    candidate_a: Optional[Dict[str, Any]] = None
+    candidate_b: Optional[Dict[str, Any]] = None
 
 class Section5_HumanReviewQueue(BaseModel):
     requires_human_attention: bool
@@ -46,6 +48,8 @@ class UnifiedTrustReport(BaseModel):
     section_4_recommendation: Section4_FinalFileRecommendation
     section_5_review_queue: Section5_HumanReviewQueue
     section_6_evidence: Section6_EvidenceAndConfidence
+    section_7_version_matrix: Any
+    section_8_layout_formatting: Any
 
 from models import DocumentModel
 from diff_engine.schema import ChainDiffReport
@@ -59,3 +63,5 @@ class ReportGenerationRequest(BaseModel):
     correction_report: CorrectionTrackingReport
     confidence_report: AuditConfidenceReport
     comparator_report: Optional[CompetingFinalsReport] = None
+    version_matrix_report: Optional[Any] = None
+    layout_diff_report: Optional[Any] = None

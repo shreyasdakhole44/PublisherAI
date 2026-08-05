@@ -13,6 +13,10 @@ class DocxExtractor(BaseExtractor):
         blocks = []
         
         # Load docx
+        if not file_bytes.startswith(b'PK\x03\x04'):
+            warnings.append("File is not a valid DOCX — possibly a legacy .doc file or corrupted upload")
+            return blocks, warnings
+            
         doc_stream = io.BytesIO(file_bytes)
         try:
             doc = docx.Document(doc_stream)

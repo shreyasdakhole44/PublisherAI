@@ -167,6 +167,12 @@ from correction_tracker.schema import CorrectionInput
 from trust_report.schema import UnifiedTrustReport
 import uuid
 
+from scoring.matrix_builder import generate_version_matrix
+from layout_diff.engine import diff_layouts
+from layout_extractors.docx_layout import extract_docx_layout
+from layout_extractors.pdf_layout import extract_pdf_layout
+from layout_extractors.epub_layout import extract_epub_layout
+from layout_extractors.schema import LayoutModel
 @app.post("/pipeline/run", response_model=UnifiedTrustReport)
 async def run_pipeline_endpoint(
     files: List[UploadFile] = File(...),
@@ -182,6 +188,8 @@ async def run_pipeline_endpoint(
             raise HTTPException(status_code=400, detail="The uploaded corrections_list.json is empty or invalid JSON.")
     
     chain = []
+    layout_chain = []
+    
     for file in files:
         ext = file.filename.split('.')[-1].upper()
         if ext == 'INDD' or file.filename.lower().endswith('.indd'):
@@ -203,19 +211,30 @@ async def run_pipeline_endpoint(
         doc = DocumentModel(version_id=file.filename, blocks=norm_blocks, extraction_warnings=warnings)
         chain.append(doc)
         
+        layout_model = None
+        if ext == 'DOCX':
+            layout_model = extract_docx_layout(file_bytes, file.filename)
+        elif ext == 'PDF':
+            layout_model = extract_pdf_layout(file_bytes, file.filename)
+        elif ext in ['EPUB', 'IDML']:
+            layout_model = extract_epub_layout(file_bytes, file.filename)
+        else:
+            layout_model = extract_epub_layout(file_bytes, file.filename)
+        layout_chain.append(layout_model)
+        
     competing_b = None
     if len(chain) > 1 and "Candidate_B" in chain[-1].version_id:
         competing_b = chain.pop()
         
-    diff_req = ChainDiffRequest(chain_id=str(uuid.uuid4()), documents=chain)
+    diff_req = ChainDiffRequest(documents=chain)
     diff_report = diff_chain(diff_req)
     
     corr_report = generate_report(corrections, chain)
     
     conf_req = ConfidenceEvaluateRequest(
-        chain_id=diff_req.chain_id,
         diff_report=diff_report,
-        corrections_report=corr_report
+        correction_report=corr_report,
+        document_chain=chain
     )
     conf_report = integrate_and_evaluate(conf_req)
     
@@ -236,6 +255,26 @@ async def run_pipeline_endpoint(
         diff_report=diff_report,
         correction_report=corr_report,
         confidence_report=conf_report,
-        comparator_report=comp_report
+        comparator_report=comp_report,
+        version_matrix_report=generate_version_matrix(chain, corr_report),
+        layout_diff_report=diff_layouts(layout_chain)
     )
     return build_trust_report(rep_req)
+
+@app.post("/export/pdf")
+async def export_pdf_endpoint(report: UnifiedTrustReport):
+    from trust_report.generators.pdf_exporter import generate_pdf
+    try:
+        pdf_bytes = generate_pdf(report)
+        return Response(content=pdf_bytes, media_type="application/pdf")
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+@app.post("/export/html")
+async def export_html_endpoint(report: UnifiedTrustReport):
+    from trust_report.generators.html_generator import generate_html
+    try:
+        html_str = generate_html(report)
+        return Response(content=html_str, media_type="text/html")
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))

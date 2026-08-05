@@ -58,4 +58,35 @@ def generate_markdown(report: UnifiedTrustReport) -> str:
     for a in s6.audit_trail:
         md.append(f"- `[{a['tier'].upper()}]` **{a['finding_id']}**: {a['explanation']} (Score: {a['confidence_score']:.2f})")
         
+    # Section 7
+    if hasattr(report, 'section_7_version_matrix') and report.section_7_version_matrix:
+        s7 = report.section_7_version_matrix
+        md.append("\n## Section 7: Version Comparison Matrix & Scoring")
+        md.append(f"**{s7.rationale}**\n")
+        
+        # Build Markdown Table
+        headers = ["Finding"] + s7.versions
+        md.append("| " + " | ".join(headers) + " |")
+        md.append("| " + " | ".join(["---"] * len(headers)) + " |")
+        
+        for row in s7.rows:
+            cells = [row.label]
+            for v in s7.versions:
+                cells.append(row.cells.get(v, "—"))
+            md.append("| " + " | ".join(cells) + " |")
+            
+    # Section 8
+    if hasattr(report, 'section_8_layout_formatting') and report.section_8_layout_formatting:
+        s8 = report.section_8_layout_formatting
+        md.append("\n## Section 8: Layout & Formatting Differences")
+        md.append("> *These are layout/formatting differences only — they do not affect tracked corrections or content accuracy, shown here for production/typesetting QA purposes.*\n")
+        
+        if s8.findings:
+            md.append("| Version | Page | Field | Baseline | This Version | Change |")
+            md.append("|---|---|---|---|---|---|")
+            for f in s8.findings:
+                md.append(f"| {f.version} | {f.page} | {f.field} | {f.baseline_value} | {f.this_version_value} | {f.change_type} |")
+        else:
+            md.append("No layout or formatting differences detected relative to the baseline.")
+            
     return "\n".join(md)

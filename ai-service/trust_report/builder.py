@@ -73,7 +73,9 @@ def build_trust_report(req: ReportGenerationRequest) -> UnifiedTrustReport:
             recommended_candidate=c_rep.recommendation.preferred_candidate,
             compliance_score=c_rep.recommendation.confidence_score * 100,
             headline_summary=c_rep.recommendation.headline_summary,
-            reasoning_bullets=c_rep.recommendation.detailed_reasoning
+            reasoning_bullets=c_rep.recommendation.detailed_reasoning,
+            candidate_a=c_rep.candidate_a_assessment.model_dump(),
+            candidate_b=c_rep.candidate_b_assessment.model_dump()
         )
     else:
         s4 = Section4_FinalFileRecommendation(
@@ -83,6 +85,17 @@ def build_trust_report(req: ReportGenerationRequest) -> UnifiedTrustReport:
         )
         
     conf_rep = req.confidence_report
+    
+    for finding in conf_rep.human_review_queue:
+        if finding.finding_type == 'correction_match':
+            corr_item = next((c for c in cr.items if c.correction_id == finding.finding_id), None)
+            if corr_item:
+                finding.resolved_label = f"Correction: {corr_item.description}"
+            else:
+                finding.resolved_label = f"Correction ID: {finding.finding_id}"
+        elif finding.finding_type == 'diff':
+            finding.resolved_label = "Unexplained Document Change"
+            
     s5 = Section5_HumanReviewQueue(
         requires_human_attention=len(conf_rep.human_review_queue) > 0,
         pending_items_count=len(conf_rep.human_review_queue),
@@ -113,5 +126,7 @@ def build_trust_report(req: ReportGenerationRequest) -> UnifiedTrustReport:
         section_3_meaningful_changes=s3,
         section_4_recommendation=s4,
         section_5_review_queue=s5,
-        section_6_evidence=s6
+        section_6_evidence=s6,
+        section_7_version_matrix=req.version_matrix_report,
+        section_8_layout_formatting=req.layout_diff_report
     )

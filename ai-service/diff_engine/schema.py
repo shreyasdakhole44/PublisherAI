@@ -46,8 +46,8 @@ class BlockDiffResult(BaseModel):
     target_version_id: Optional[str]
     source_block_id: Optional[str]
     target_block_id: Optional[str]
-    old_text: Optional[str]
-    new_text: Optional[str]
+    before_text: Optional[str]
+    after_text: Optional[str]
     relocation_distance: Optional[int] = None
     evidence: AuditEvidence
 

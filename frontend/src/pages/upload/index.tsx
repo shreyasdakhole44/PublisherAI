@@ -5,6 +5,8 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
+import { useNavigate } from 'react-router-dom';
+import { runPipeline } from '../../lib/api';
 
 interface ChainNode {
   id: string;
@@ -17,6 +19,7 @@ interface ChainNode {
 const SUPPORTED_TYPES = ['DOCX', 'PDF', 'EPUB', 'INDD', 'IDML', 'TXT'];
 
 export default function UploadPage() {
+  const navigate = useNavigate();
   const [nodes, setNodes] = useState<ChainNode[]>(
     Array.from({ length: 5 }).map((_, i) => ({
       id: String(i + 1),
@@ -29,12 +32,43 @@ export default function UploadPage() {
   
   const [correctionsFile, setCorrectionsFile] = useState<globalThis.File | null>(null);
   const [isReconciling, setIsReconciling] = useState(false);
+  const [step, setStep] = useState(0);
+
+  const steps = [
+    "Normalizing Documents...",
+    "Running LCS Alignment...",
+    "Matching Corrections...",
+    "Computing Confidence Scores...",
+    "Comparing Final Candidates...",
+    "Generating Trust Report..."
+  ];
 
   // Derive state
   const filledNodesCount = nodes.filter(n => n.file).length;
-  const isMinimumMet = filledNodesCount >= 3;
+  const isMinimumMet = filledNodesCount >= 2;
   const lastFilledIndex = nodes.map(n => !!n.file).lastIndexOf(true);
   
+  const validateDocx = async (file: globalThis.File): Promise<boolean> => {
+    if (!file.name.toLowerCase().endsWith('.docx')) return true;
+    return new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onloadend = (e) => {
+        if (!e.target || !e.target.result) {
+           resolve(false);
+           return;
+        }
+        const arr = new Uint8Array(e.target.result as ArrayBuffer).subarray(0, 4);
+        if (arr.length >= 4 && arr[0] === 80 && arr[1] === 75 && arr[2] === 3 && arr[3] === 4) {
+          resolve(true);
+        } else {
+          resolve(false);
+        }
+      };
+      reader.onerror = () => resolve(false);
+      reader.readAsArrayBuffer(file.slice(0, 4));
+    });
+  };
+
   const handleDrop = (e: React.DragEvent, index: number) => {
     e.preventDefault();
     if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
@@ -42,7 +76,7 @@ export default function UploadPage() {
     }
   };
 
-  const processFile = (file: globalThis.File, index: number) => {
+  const processFile = async (file: globalThis.File, index: number) => {
     const ext = file.name.split('.').pop()?.toUpperCase() || '';
     let error = null;
     let fileType = '';
@@ -51,6 +85,13 @@ export default function UploadPage() {
       fileType = ext;
     } else {
       error = "Unsupported format — please upload DOCX, PDF, EPUB, or INDD";
+    }
+
+    if (!error) {
+      const isValid = await validateDocx(file);
+      if (!isValid) {
+        error = "File is not a valid DOCX — possibly a legacy .doc file or corrupted upload";
+      }
     }
 
     setNodes(prev => {
@@ -100,13 +141,34 @@ export default function UploadPage() {
     }
   };
 
-  const handleRunReconciliation = () => {
+  const handleRunReconciliation = async () => {
+    const validFiles = nodes.map(n => n.file).filter(f => f !== null) as globalThis.File[];
     setIsReconciling(true);
-    // Mock loading progress
-    setTimeout(() => {
-      setIsReconciling(false);
-      alert('Reconciliation complete! (Mock)');
-    }, 3000);
+    setStep(0);
+    
+    // Simulate steps purely for UI UX while API processes
+    let currentStep = 0;
+    const interval = setInterval(() => {
+      currentStep++;
+      if (currentStep < steps.length) {
+        setStep(currentStep);
+      }
+    }, 1500);
+
+    try {
+        const report = await runPipeline(validFiles, correctionsFile);
+        clearInterval(interval);
+        setStep(steps.length - 1);
+        setTimeout(() => {
+            navigate('/dashboard', { state: { report } });
+        }, 500);
+    } catch (err: any) {
+        console.error(err);
+        clearInterval(interval);
+        setIsReconciling(false);
+        const errMsg = err.response?.data?.detail || err.message || "Pipeline failed.";
+        alert(`Pipeline failed: ${errMsg}`);
+    }
   };
 
   return (
@@ -134,7 +196,7 @@ export default function UploadPage() {
         <div className="mb-8 overflow-x-auto pb-8">
           <div className="flex flex-col md:flex-row items-start md:items-stretch gap-6 md:gap-0 relative min-w-max md:min-w-0">
             {nodes.map((node, i) => {
-              const isRequired = i < 3;
+              const isRequired = i < 2;
               const isFilled = !!node.file;
               const hasLeftNeighbor = i > 0 && !!nodes[i - 1].file;
               const connectorActive = isFilled && hasLeftNeighbor;
@@ -305,7 +367,7 @@ export default function UploadPage() {
             {isMinimumMet ? (
               <><CheckCircle className="w-5 h-5 mr-2" /> Chain ready — {filledNodesCount} versions, minimum met.</>
             ) : (
-              <>{filledNodesCount} of {nodes.length} slots filled — {Math.max(0, 3 - filledNodesCount)} more required.</>
+              <>{filledNodesCount} of {nodes.length} slots filled — {Math.max(0, 2 - filledNodesCount)} more required.</>
             )}
           </div>
         </div>
@@ -372,13 +434,13 @@ export default function UploadPage() {
       <div className="fixed bottom-0 left-0 w-full bg-white border-t border-slate-200 p-4 shadow-[0_-10px_40px_rgba(0,0,0,0.05)] z-50">
         <div className="container mx-auto px-6 flex flex-col sm:flex-row items-center justify-between max-w-7xl">
           <div className="text-sm text-slate-500 mb-4 sm:mb-0">
-            {!(isMinimumMet && correctionsFile) && "Upload at least 3 versions and a corrections list to continue."}
-            {isMinimumMet && correctionsFile && "All requirements met. Ready to process."}
+            {!isMinimumMet && "Upload at least 2 versions to continue. (Corrections list optional)"}
+            {isMinimumMet && "Minimum requirements met. Ready to process."}
           </div>
           <Button 
             size="lg" 
             className="w-full sm:w-auto px-12 py-6 text-lg rounded-full font-bold relative overflow-hidden"
-            disabled={!(isMinimumMet && correctionsFile) || isReconciling}
+            disabled={!isMinimumMet || isReconciling}
             onClick={handleRunReconciliation}
           >
             <AnimatePresence mode="wait">
@@ -406,6 +468,34 @@ export default function UploadPage() {
           </Button>
         </div>
       </div>
+
+      <AnimatePresence>
+        {isReconciling && (
+          <motion.div 
+            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+            className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center z-[100]"
+          >
+            <motion.div 
+              initial={{ scale: 0.95 }} animate={{ scale: 1 }}
+              className="bg-white p-8 rounded-2xl shadow-2xl max-w-md w-full"
+            >
+              <div className="flex items-center space-x-4 mb-6">
+                <Loader2 className="w-8 h-8 text-indigo-600 animate-spin" />
+                <h2 className="text-xl font-semibold text-slate-900">Executing Pipeline</h2>
+              </div>
+              <div className="space-y-4">
+                {steps.map((s, idx) => (
+                  <div key={idx} className={`flex items-center transition-opacity duration-300 ${idx === step ? 'opacity-100 font-medium text-indigo-700' : idx < step ? 'opacity-50 text-slate-500' : 'opacity-30 text-slate-400'}`}>
+                    <div className={`w-3 h-3 rounded-full mr-3 flex-shrink-0 ${idx === step ? 'bg-indigo-600 animate-pulse' : idx < step ? 'bg-green-500' : 'bg-slate-300'}`} />
+                    <span className="text-sm">{s}</span>
+                    {idx < step && <CheckCircle className="w-4 h-4 text-green-500 ml-auto flex-shrink-0" />}
+                  </div>
+                ))}
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

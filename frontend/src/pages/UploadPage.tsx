@@ -24,11 +24,39 @@ export function UploadPage() {
     "Generating Trust Report..."
   ];
 
-  const handleDrop = (index: number, e: React.DragEvent) => {
+  const validateDocx = async (file: window.File): Promise<boolean> => {
+    if (!file.name.toLowerCase().endsWith('.docx')) return true;
+    return new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onloadend = (e) => {
+        if (!e.target || !e.target.result) {
+           resolve(false);
+           return;
+        }
+        const arr = new Uint8Array(e.target.result as ArrayBuffer).subarray(0, 4);
+        // PK\x03\x04 is [80, 75, 3, 4]
+        if (arr.length >= 4 && arr[0] === 80 && arr[1] === 75 && arr[2] === 3 && arr[3] === 4) {
+          resolve(true);
+        } else {
+          resolve(false);
+        }
+      };
+      reader.onerror = () => resolve(false);
+      reader.readAsArrayBuffer(file.slice(0, 4));
+    });
+  };
+
+  const handleDrop = async (index: number, e: React.DragEvent) => {
     e.preventDefault();
     if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+      const file = e.dataTransfer.files[0];
+      const isValid = await validateDocx(file);
+      if (!isValid) {
+        alert("File is not a valid DOCX — possibly a legacy .doc file or corrupted upload");
+        return;
+      }
       const newFiles = [...files];
-      newFiles[index] = e.dataTransfer.files[0];
+      newFiles[index] = file;
       setFiles(newFiles);
     }
   };
@@ -40,10 +68,17 @@ export function UploadPage() {
     }
   };
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files.length > 0 && activeFileIndex !== null) {
+      const file = e.target.files[0];
+      const isValid = await validateDocx(file);
+      if (!isValid) {
+        alert("File is not a valid DOCX — possibly a legacy .doc file or corrupted upload");
+        e.target.value = '';
+        return;
+      }
       const newFiles = [...files];
-      newFiles[activeFileIndex] = e.target.files[0];
+      newFiles[activeFileIndex] = file;
       setFiles(newFiles);
       // Reset input so the same file can be selected again if needed
       e.target.value = '';
