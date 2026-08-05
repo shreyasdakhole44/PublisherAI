@@ -14,9 +14,11 @@ export const FinalCta = () => {
           <h2 className="text-4xl md:text-5xl font-bold mb-8">
             Never print the wrong final file again.
           </h2>
-          <Button size="lg" className="bg-white text-indigo-600 hover:bg-slate-100 font-semibold px-8 py-6 text-lg rounded-full">
-            Start Your Free Audit Today
-          </Button>
+          <a href="/upload">
+            <Button size="lg" className="bg-white text-indigo-600 hover:bg-slate-100 font-semibold px-8 py-6 text-lg rounded-full">
+              Start Your Free Audit Today
+            </Button>
+          </a>
         </motion.div>
       </div>
     </section>

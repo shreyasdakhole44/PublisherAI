@@ -29,8 +29,8 @@ export const Navbar = () => {
           <a href="#docs" className="text-slate-600 hover:text-slate-900 transition-colors">Docs</a>
         </div>
         <div className="flex space-x-4">
-          <Button variant="ghost">Log In</Button>
-          <Button>Book a Demo</Button>
+          <a href="/upload"><Button variant="ghost">Log In</Button></a>
+          <a href="/upload"><Button>Book a Demo</Button></a>
         </div>
       </div>
     </motion.nav>

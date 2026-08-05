@@ -1,0 +1,32 @@
+[
+  {
+    "id": "C1",
+    "description": "Fix profit typo",
+    "target_text": "$10,000",
+    "context_hint": "profit"
+  },
+  {
+    "id": "C2",
+    "description": "Fix date",
+    "target_text": "2022",
+    "context_hint": "profit"
+  },
+  {
+    "id": "C3",
+    "description": "Fix typo",
+    "target_text": "effects",
+    "context_hint": "storm"
+  },
+  {
+    "id": "C4",
+    "description": "Update section ref",
+    "target_text": "section 5",
+    "context_hint": "Chapter 2"
+  },
+  {
+    "id": "C5",
+    "description": "Too short term",
+    "target_text": "a",
+    "context_hint": ""
+  }
+]

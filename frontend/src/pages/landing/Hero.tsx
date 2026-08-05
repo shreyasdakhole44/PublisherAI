@@ -21,8 +21,8 @@ export const Hero = () => {
             Reconstruct your editorial history across every version. Know exactly which "final" file is safe to print.
           </p>
           <div className="flex space-x-4">
-            <Button size="lg">Start Free Audit</Button>
-            <Button size="lg" variant="outline">See How It Works</Button>
+            <a href="/upload"><Button size="lg">Start Free Audit</Button></a>
+            <a href="#how-it-works"><Button size="lg" variant="outline">See How It Works</Button></a>
           </div>
         </motion.div>
         
