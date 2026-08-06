@@ -7,7 +7,7 @@ from .schema import BlockDiffResult, DiffType, SeverityLevel
 from .evidence import build_text_span, build_evidence
 
 LAYOUT_CHARS = set(" \t\n\r\x0b\x0c" + '""\'\'-–—\u00AD\u200B.,;') 
-NUMERIC_REGEX = re.compile(r'\d+|Figure \d+|Section \d+|\[\d+\]', re.IGNORECASE)
+NUMERIC_REGEX = re.compile(r'\d+|Figure \d+|Table \d+|Section \d+|Chapter \d+|Page \d+|\[\d+\]', re.IGNORECASE)
 
 def is_layout_only(text1: str, text2: str) -> bool:
     t1 = "".join(c for c in text1 if c not in LAYOUT_CHARS)

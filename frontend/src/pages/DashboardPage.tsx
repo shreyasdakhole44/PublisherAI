@@ -22,6 +22,7 @@ const ExpandableText = ({ text, maxLength = 150 }: { text: string, maxLength?: n
 
 export function DashboardPage() {
   const [activeTab, setActiveTab] = useState(0);
+  const [meaningfulSort, setMeaningfulSort] = useState('priority');
   const location = useLocation();
   const navigate = useNavigate();
   
@@ -38,7 +39,7 @@ export function DashboardPage() {
       downloadAnchorNode.remove();
     } else {
       try {
-        const response = await fetch(`http://localhost:8000/export/${format}`, {
+        const response = await fetch(`http://localhost:8000/reports/${report.report_id}/export/${format}`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(report)
@@ -186,46 +187,193 @@ export function DashboardPage() {
 
           {activeTab === 2 && (
             <div className="space-y-4">
-               <h2 className="text-xl font-semibold text-gray-900">Meaningful Changes ({report.section_3_meaningful_changes.total_meaningful_diffs})</h2>
-               
-               {report.section_3_meaningful_changes.high_priority_numeric_diffs.map((diff: any, i: number) => (
-               <div key={`num-${i}`} className="p-4 bg-red-50 border-l-4 border-red-500 rounded-r-lg mt-4 shadow-sm">
-                 <div className="flex justify-between items-start mb-2">
-                   <h4 className="font-bold text-red-800 uppercase text-xs tracking-wider">High Priority Numeric Shift</h4>
-                   <span className="text-xs text-red-500 font-mono bg-red-100 px-2 py-1 rounded">ID: {diff.source_block_id || diff.target_block_id}</span>
-                 </div>
-                 <div className="text-xs text-red-700 mb-2 font-medium">Versions: {diff.source_version_id} ➝ {diff.target_version_id}</div>
-                 <div className="grid grid-cols-2 gap-4">
-                   {diff.before_text && <div className="bg-white p-3 rounded border border-red-200"><span className="text-xs font-bold text-red-800 uppercase block mb-1">Before:</span><p className="text-sm line-through text-red-500"><ExpandableText text={diff.before_text}/></p></div>}
-                   {diff.after_text && <div className="bg-white p-3 rounded border border-green-200"><span className="text-xs font-bold text-green-800 uppercase block mb-1">After:</span><p className="text-sm text-green-700"><ExpandableText text={diff.after_text}/></p></div>}
-                 </div>
-               </div>
-               ))}
-               
-               {report.section_3_meaningful_changes.relocated_blocks.map((diff: any, i: number) => (
-               <div key={`rel-${i}`} className="p-4 bg-blue-50 border-l-4 border-blue-500 rounded-r-lg mt-4 shadow-sm">
-                 <div className="flex justify-between items-start mb-2">
-                   <h4 className="font-bold text-blue-800 uppercase text-xs tracking-wider">Relocated Block (Distance: {diff.relocation_distance})</h4>
-                   <span className="text-xs text-blue-500 font-mono bg-blue-100 px-2 py-1 rounded">ID: {diff.source_block_id || diff.target_block_id}</span>
-                 </div>
-                 <div className="text-xs text-blue-700 mb-2 font-medium">Versions: {diff.source_version_id} ➝ {diff.target_version_id}</div>
-                 <div className="bg-white p-3 rounded border border-blue-200"><p className="text-sm text-blue-900"><ExpandableText text={diff.before_text || diff.after_text}/></p></div>
-               </div>
-               ))}
-               
-               {report.section_3_meaningful_changes.content_changes.map((diff: any, i: number) => (
-               <div key={`cnt-${i}`} className="p-4 bg-gray-50 border-l-4 border-gray-400 rounded-r-lg mt-4 shadow-sm">
-                 <div className="flex justify-between items-start mb-2">
-                   <h4 className="font-bold text-gray-700 uppercase text-xs tracking-wider">Content {diff.diff_type === 'added' ? 'Insertion' : diff.diff_type === 'deleted' ? 'Deletion' : 'Modification'}</h4>
-                   <span className="text-xs text-gray-500 font-mono bg-gray-200 px-2 py-1 rounded">ID: {diff.source_block_id || diff.target_block_id}</span>
-                 </div>
-                 <div className="text-xs text-gray-600 mb-2 font-medium">Versions: {diff.source_version_id} ➝ {diff.target_version_id}</div>
-                 <div className="grid grid-cols-2 gap-4">
-                   {diff.before_text && <div className="bg-white p-3 rounded border border-red-200"><span className="text-xs font-bold text-red-800 uppercase block mb-1">Before:</span><p className="text-sm line-through text-red-500"><ExpandableText text={diff.before_text}/></p></div>}
-                   {diff.after_text && <div className="bg-white p-3 rounded border border-green-200"><span className="text-xs font-bold text-green-800 uppercase block mb-1">After:</span><p className="text-sm text-green-700"><ExpandableText text={diff.after_text}/></p></div>}
+               <div className="flex items-center justify-between">
+                 <h2 className="text-xl font-semibold text-gray-900">Meaningful Changes ({report.section_3_meaningful_changes.total_meaningful_diffs})</h2>
+                 <div className="flex space-x-2 text-sm">
+                   <button 
+                     onClick={() => setMeaningfulSort('priority')} 
+                     className={`px-3 py-1 rounded border ${meaningfulSort === 'priority' ? 'bg-indigo-50 border-indigo-200 text-indigo-700 font-medium' : 'bg-white border-gray-200 text-gray-600 hover:bg-gray-50'}`}
+                   >
+                     Sort by Priority
+                   </button>
+                   <button 
+                     onClick={() => setMeaningfulSort('version')} 
+                     className={`px-3 py-1 rounded border ${meaningfulSort === 'version' ? 'bg-indigo-50 border-indigo-200 text-indigo-700 font-medium' : 'bg-white border-gray-200 text-gray-600 hover:bg-gray-50'}`}
+                   >
+                     Sort by Version
+                   </button>
                  </div>
                </div>
-               ))}
+
+               {/* Classification Legend */}
+               <div className="bg-gray-50 border border-gray-200 rounded-lg p-4 my-6 text-sm shadow-sm">
+                 <h3 className="font-semibold text-gray-800 mb-3 uppercase tracking-wider text-xs">Diff Classification Rules</h3>
+                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                   <div className="space-y-1">
+                     <div className="flex items-center text-gray-700 font-medium mb-2">
+                       <span className="w-3 h-3 bg-gray-300 rounded-full mr-2"></span>
+                       Layout-only Changes
+                     </div>
+                     <p className="text-gray-500 text-xs">Whitespace differences, line wrapping, hyphenation changes, and formatting artifacts.</p>
+                     <p className="text-gray-600 font-medium text-xs mt-2 bg-gray-200 px-2 py-1 rounded inline-block">Action: Suppressed</p>
+                   </div>
+                   
+                   <div className="space-y-1 border-t md:border-t-0 md:border-l border-gray-200 pt-4 md:pt-0 md:pl-6">
+                     <div className="flex items-center text-red-700 font-medium mb-2">
+                       <span className="w-3 h-3 bg-red-500 rounded-full mr-2"></span>
+                       Number / Reference
+                     </div>
+                     <p className="text-gray-500 text-xs">Dates, numerical values, citation numbers, Figure/Table references, and cross-references.</p>
+                     <p className="text-red-700 font-medium text-xs mt-2 bg-red-100 px-2 py-1 rounded inline-block">Action: High Priority</p>
+                   </div>
+
+                   <div className="space-y-1 border-t md:border-t-0 md:border-l border-gray-200 pt-4 md:pt-0 md:pl-6">
+                     <div className="flex items-center text-gray-700 font-medium mb-2">
+                       <span className="w-3 h-3 bg-gray-500 rounded-full mr-2"></span>
+                       Content Changes
+                     </div>
+                     <p className="text-gray-500 text-xs">Word substitutions, sentence additions/deletions, paragraph modifications, and rewrites.</p>
+                     <p className="text-gray-600 font-medium text-xs mt-2 bg-gray-200 px-2 py-1 rounded inline-block">Action: Medium Priority</p>
+                   </div>
+                 </div>
+               </div>
+               
+               {(() => {
+                  const allDiffs = [
+                    ...(report.section_3_meaningful_changes.high_priority_numeric_diffs || []).map((d: any) => ({...d, category: 'numeric'})),
+                    ...(report.section_3_meaningful_changes.content_changes || []).map((d: any) => ({...d, category: 'content'})),
+                    ...(report.section_3_meaningful_changes.relocated_blocks || []).map((d: any) => ({...d, category: 'relocated'}))
+                  ];
+                  
+                  if (meaningfulSort === 'priority') {
+                    const order: any = { 'numeric': 1, 'content': 2, 'relocated': 3 };
+                    allDiffs.sort((a, b) => {
+                      if (order[a.category] !== order[b.category]) return order[a.category] - order[b.category];
+                      // For content, prioritize longer edits vs typos
+                      if (a.category === 'content') {
+                        const aWords = Math.abs((a.before_text || '').split(' ').length - (a.after_text || '').split(' ').length);
+                        const bWords = Math.abs((b.before_text || '').split(' ').length - (b.after_text || '').split(' ').length);
+                        return bWords - aWords; // Rewritten > Text Corrected
+                      }
+                      return 0;
+                    });
+                  } else {
+                    allDiffs.sort((a, b) => {
+                      if (a.source_version_id !== b.source_version_id) return a.source_version_id.localeCompare(b.source_version_id);
+                      return a.target_version_id.localeCompare(b.target_version_id);
+                    });
+                  }
+                  
+                  return allDiffs.map((diff: any, i: number) => {
+                    let label = "Content Modified";
+                    let badgeClass = "bg-gray-100 text-gray-700 border-gray-300";
+                    let cardClass = "bg-white border-gray-200 border-l-[6px] border-l-gray-400";
+                    let summary = "Content was modified.";
+                    
+                    const beforeTokens = (diff.before_text || "").split(' ');
+                    const afterTokens = (diff.after_text || "").split(' ');
+                    
+                    if (diff.category === 'numeric') {
+                      label = "Number/Reference Changed";
+                      badgeClass = "bg-red-100 text-red-800 border-red-300";
+                      cardClass = "bg-white border-red-200 border-l-[6px] border-l-red-500";
+                      
+                      const oldNums = beforeTokens.filter((t: string) => /\d/.test(t) && !afterTokens.includes(t));
+                      const newNums = afterTokens.filter((t: string) => /\d/.test(t) && !beforeTokens.includes(t));
+                      
+                      if (oldNums.length > 0 && newNums.length > 0) {
+                        summary = `Number or reference changed from ${oldNums.join(', ')} to ${newNums.join(', ')}`;
+                      } else if (newNums.length > 0) {
+                        summary = `Number or reference added: ${newNums.join(', ')}`;
+                      } else if (oldNums.length > 0) {
+                        summary = `Number or reference removed: ${oldNums.join(', ')}`;
+                      } else {
+                         summary = "Numeric or reference value changed.";
+                      }
+                      
+                    } else if (diff.category === 'content') {
+                      const diffCount = Math.abs(beforeTokens.length - afterTokens.length) + beforeTokens.filter((t: string) => !afterTokens.includes(t)).length;
+                      if (!diff.before_text) {
+                        label = "Content Inserted";
+                        summary = "New content was added.";
+                      } else if (!diff.after_text) {
+                        label = "Content Deleted";
+                        summary = "Existing content was removed.";
+                      } else if (diffCount > 8) {
+                        label = "Content Rewritten";
+                        summary = "Passage heavily reworded — meaning may have changed, review recommended.";
+                      } else {
+                        label = "Text Corrected";
+                        badgeClass = "bg-yellow-50 text-yellow-800 border-yellow-300";
+                        cardClass = "bg-white border-yellow-200 border-l-[6px] border-l-yellow-400";
+                        const oldWords = beforeTokens.filter((t: string) => !afterTokens.includes(t));
+                        const newWords = afterTokens.filter((t: string) => !beforeTokens.includes(t));
+                        summary = `Corrected '${oldWords.slice(0, 3).join(' ')}' to '${newWords.slice(0, 3).join(' ')}'`;
+                      }
+                    } else if (diff.category === 'relocated') {
+                      label = "Block Relocated";
+                      badgeClass = "bg-blue-100 text-blue-800 border-blue-300";
+                      cardClass = "bg-white border-blue-200 border-l-[6px] border-l-blue-500";
+                      summary = `Content moved (Distance: ${diff.relocation_distance})`;
+                    }
+                    
+                    // Simple token-based inline diffing
+                    const renderInlineDiff = (oldText: string, newText: string) => {
+                      if (!oldText || !newText) return <>{oldText || newText}</>;
+                      const oldTok = oldText.split(/(\s+)/);
+                      const newTok = newText.split(/(\s+)/);
+                      
+                      let res = [];
+                      let i = 0, j = 0;
+                      while (i < oldTok.length || j < newTok.length) {
+                        if (i < oldTok.length && j < newTok.length && oldTok[i] === newTok[j]) {
+                          res.push(<span key={`eq-${i}-${j}`}>{oldTok[i]}</span>);
+                          i++; j++;
+                        } else {
+                          // Naive fallback: just show the rest as del/ins for now to avoid complex LCS in JS
+                          // We'll scan ahead up to 5 tokens for a resync point
+                          let found = false;
+                          for (let lookahead = 1; lookahead < 5; lookahead++) {
+                             if (i + lookahead < oldTok.length && j < newTok.length && oldTok[i+lookahead] === newTok[j]) {
+                               for (let k = 0; k < lookahead; k++) res.push(<del key={`del-${i+k}`} className="bg-red-200 text-red-900 px-0.5 rounded line-through decoration-red-500">{oldTok[i+k]}</del>);
+                               i += lookahead; found = true; break;
+                             }
+                             if (j + lookahead < newTok.length && i < oldTok.length && newTok[j+lookahead] === oldTok[i]) {
+                               for (let k = 0; k < lookahead; k++) res.push(<ins key={`ins-${j+k}`} className="bg-green-200 text-green-900 px-0.5 rounded no-underline font-semibold">{newTok[j+k]}</ins>);
+                               j += lookahead; found = true; break;
+                             }
+                          }
+                          if (!found) {
+                            if (i < oldTok.length) { res.push(<del key={`del-${i}`} className="bg-red-200 text-red-900 px-0.5 rounded line-through decoration-red-500">{oldTok[i]}</del>); i++; }
+                            if (j < newTok.length) { res.push(<ins key={`ins-${j}`} className="bg-green-200 text-green-900 px-0.5 rounded no-underline font-semibold">{newTok[j]}</ins>); j++; }
+                          }
+                        }
+                      }
+                      return res;
+                    };
+                    
+                    return (
+                      <div key={`diff-${i}`} className={`p-5 rounded-r-lg mt-4 shadow-sm border ${cardClass}`}>
+                        <div className="flex justify-between items-start mb-3">
+                          <div>
+                            <span className={`text-[10px] font-bold uppercase tracking-widest px-2 py-1 rounded border ${badgeClass}`}>{label}</span>
+                            <h4 className="font-bold text-gray-900 text-sm mt-3">{summary}</h4>
+                          </div>
+                          <div className="flex flex-col items-end gap-1">
+                            <span className="text-[11px] text-gray-500 font-mono bg-gray-100 border border-gray-200 px-2 py-0.5 rounded shadow-inner">Block ID: {diff.source_block_id || diff.target_block_id}</span>
+                            <span className="text-[11px] text-gray-500 font-medium">Versions: {diff.source_version_id} ➝ {diff.target_version_id}</span>
+                          </div>
+                        </div>
+                        <div className="bg-gray-50 p-4 rounded border border-gray-200 text-sm text-gray-800 leading-relaxed font-serif shadow-inner">
+                          {diff.before_text && diff.after_text 
+                            ? renderInlineDiff(diff.before_text, diff.after_text)
+                            : diff.after_text ? <span className="bg-green-100 text-green-800 p-1 rounded font-semibold">{diff.after_text}</span> 
+                            : <span className="bg-red-100 text-red-800 p-1 rounded line-through">{diff.before_text}</span>}
+                        </div>
+                      </div>
+                    );
+                  });
+               })()}
             </div>
           )}
 

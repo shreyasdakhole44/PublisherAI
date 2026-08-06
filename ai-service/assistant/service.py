@@ -9,7 +9,7 @@ load_dotenv()
 
 NVIDIA_API_KEY = os.getenv("NVIDIA_API_KEY")
 NVIDIA_API_BASE = "https://integrate.api.nvidia.com/v1"
-MODEL_NAME = "meta/llama-3.1-70b-instruct"
+MODEL_NAME = "meta/llama-3.1-8b-instruct"
 
 # Initialize OpenAI client with NVIDIA NIM base URL
 client = OpenAI(

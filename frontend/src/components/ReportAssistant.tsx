@@ -111,7 +111,11 @@ export function ReportAssistant({ reportId }: ReportAssistantProps) {
               if (data.content) {
                 setMessages(prev => {
                   const newMsgs = [...prev];
-                  newMsgs[newMsgs.length - 1].content += data.content;
+                  const lastIdx = newMsgs.length - 1;
+                  newMsgs[lastIdx] = { 
+                    ...newMsgs[lastIdx], 
+                    content: newMsgs[lastIdx].content + data.content 
+                  };
                   return newMsgs;
                 });
               }

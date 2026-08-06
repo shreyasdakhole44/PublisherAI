@@ -26,7 +26,9 @@ def test_trust_report_end_to_end():
                         report = res.json()
                         
                         # 1. Zero corrections with empty desc/target
-                        for c in report['section_2_corrections']['timeline_items']:
+                        timeline = report['section_2_corrections']['timeline_items']
+                        assert len(timeline) > 0, "No timeline items found! Did the endpoint return empty items?"
+                        for c in timeline:
                             assert c['description'], f"Correction {c['correction_id']} has empty description"
                             assert c['target_text'], f"Correction {c['correction_id']} has empty target_text"
                             
@@ -34,9 +36,22 @@ def test_trust_report_end_to_end():
                         mc = report['section_3_meaningful_changes']
                         all_changes = mc['content_changes'] + mc['high_priority_numeric_diffs'] + mc['relocated_blocks']
                         assert len(all_changes) > 0, "No meaningful changes found!"
+                        
+                        # Bug 1 Regression Test: Assert unified modifications
+                        block_pair_seen = set()
                         for c in all_changes:
                             has_text = bool(c.get('before_text')) or bool(c.get('after_text'))
                             assert has_text, f"Meaningful change {c['diff_id']} has empty before/after text"
+                            
+                            # Modified blocks (b0003, b0004) should have both
+                            if c['diff_type'] == 'content_change' or c['diff_type'] == 'numeric_reference':
+                                assert bool(c.get('before_text')) and bool(c.get('after_text')), f"Block {c['source_block_id'] or c['target_block_id']} must have both before and after text"
+                            
+                            b_id = c.get('source_block_id') or c.get('target_block_id')
+                            if b_id:
+                                pair_key = f"{c.get('source_version_id')}_{c.get('target_version_id')}_{b_id}"
+                                assert pair_key not in block_pair_seen, f"Duplicate change record found for block {b_id} between {c.get('source_version_id')} and {c.get('target_version_id')}"
+                                block_pair_seen.add(pair_key)
                             
                         # 3. Zero review-queue items with raw UUID labels
                         queue = report['section_5_review_queue']['queue_items']

@@ -327,23 +327,27 @@ async def assistant_chat(report_id: str, req: ChatRequest, report_data: dict = D
 async def assistant_history(report_id: str, report_data: dict = Depends(verify_owner)):
     return get_chat_history(report_id)
 
-@app.post("/export/pdf")
-async def export_pdf_endpoint(report: UnifiedTrustReport):
+@app.post("/reports/{report_id}/export/pdf")
+async def export_pdf_endpoint(report_id: str, report: UnifiedTrustReport):
     from trust_report.generators.pdf_exporter import generate_pdf
     import traceback
     try:
         pdf_bytes = generate_pdf(report)
-        return Response(content=pdf_bytes, media_type="application/pdf")
+        response = Response(content=pdf_bytes, media_type="application/pdf")
+        response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
+        return response
     except Exception as e:
         print("PDF EXPORT ERROR:")
         traceback.print_exc()
         raise HTTPException(status_code=500, detail=str(e))
 
-@app.post("/export/html")
-async def export_html_endpoint(report: UnifiedTrustReport):
+@app.post("/reports/{report_id}/export/html")
+async def export_html_endpoint(report_id: str, report: UnifiedTrustReport):
     from trust_report.generators.html_generator import generate_html
     try:
         html_str = generate_html(report)
-        return Response(content=html_str, media_type="text/html")
+        response = Response(content=html_str, media_type="text/html")
+        response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
+        return response
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))

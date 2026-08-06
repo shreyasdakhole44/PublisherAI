@@ -55,15 +55,24 @@ def align_and_detect_relocations(v1_blocks: List[Block], v2_blocks: List[Block])
         best_sim = 0.0
         best_b2 = None
         
+        # Attempt exact block_id match first
         for b2 in unaligned_v2:
-            if b2.block_id in matched_v2:
-                continue
-            sim = jaccard_similarity(v1_tokens[b1.block_id], v2_tokens[b2.block_id])
-            if sim > best_sim:
-                best_sim = sim
+            if b2.block_id not in matched_v2 and b1.block_id == b2.block_id:
+                best_sim = 1.0
                 best_b2 = b2
+                break
                 
-        if best_b2 and best_sim >= 0.75:
+        # Fallback to Jaccard similarity
+        if not best_b2:
+            for b2 in unaligned_v2:
+                if b2.block_id in matched_v2:
+                    continue
+                sim = jaccard_similarity(v1_tokens[b1.block_id], v2_tokens[b2.block_id])
+                if sim > best_sim:
+                    best_sim = sim
+                    best_b2 = b2
+                
+        if best_b2 and (best_sim >= 0.75 or b1.block_id == best_b2.block_id):
             delta = abs(b1.position_hint.order_index - best_b2.position_hint.order_index)
             is_relocated = delta > 2
             final_results.append((b1, best_b2, is_relocated))
