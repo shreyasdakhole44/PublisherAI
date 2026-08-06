@@ -264,10 +264,13 @@ async def run_pipeline_endpoint(
 @app.post("/export/pdf")
 async def export_pdf_endpoint(report: UnifiedTrustReport):
     from trust_report.generators.pdf_exporter import generate_pdf
+    import traceback
     try:
         pdf_bytes = generate_pdf(report)
         return Response(content=pdf_bytes, media_type="application/pdf")
     except Exception as e:
+        print("PDF EXPORT ERROR:")
+        traceback.print_exc()
         raise HTTPException(status_code=500, detail=str(e))
 
 @app.post("/export/html")

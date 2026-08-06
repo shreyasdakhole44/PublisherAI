@@ -84,18 +84,13 @@ export function DashboardPage() {
       <div className="flex items-center justify-between">
         <h1 className="text-3xl font-bold text-gray-900">Editorial Trust Report</h1>
         <div className="flex space-x-3">
-          <button className="flex items-center px-4 py-2 bg-white border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 hover:bg-gray-50 cursor-pointer">
-            <FileText className="w-4 h-4 mr-2" />
-            Export PDF
-          </button>
-          <button className="flex items-center px-4 py-2 bg-white border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 hover:bg-gray-50 cursor-pointer">
-            <FileCode className="w-4 h-4 mr-2" />
-            Export HTML
-          </button>
-          <a href={`data:text/json;charset=utf-8,${encodeURIComponent(JSON.stringify(report, null, 2))}`} download="report.json" className="flex items-center px-4 py-2 bg-blue-600 border border-transparent rounded-md shadow-sm text-sm font-medium text-white hover:bg-blue-700 cursor-pointer">
+          <button 
+            onClick={() => handleExport('pdf')}
+            className="flex items-center px-4 py-2 bg-blue-600 border border-transparent rounded-md shadow-sm text-sm font-medium text-white hover:bg-blue-700 cursor-pointer"
+          >
             <Download className="w-4 h-4 mr-2" />
-            Download JSON
-          </a>
+            Download Trust Correction Report
+          </button>
         </div>
       </div>
 
@@ -429,7 +424,7 @@ export function DashboardPage() {
                           <div className="font-medium"><ExpandableText text={row.label} maxLength={60}/></div>
                         </td>
                         {report.section_7_version_matrix.versions.map((v: string, j: number) => {
-                          const cell = row.cells[v] || '—';
+                          const cell = row.cells[v] || '-';
                           let badgeClass = 'bg-gray-100 text-gray-500';
                           if (cell.includes('Applied') || cell.includes('Retained')) badgeClass = 'bg-green-100 text-green-800';
                           else if (cell.includes('Reverted')) badgeClass = 'bg-red-100 text-red-800';
@@ -437,8 +432,8 @@ export function DashboardPage() {
                           
                           return (
                             <td key={j} className="px-4 py-4 text-center whitespace-nowrap">
-                              {cell === '—' ? (
-                                <span className="text-gray-400 font-bold">—</span>
+                              {cell === '-' ? (
+                                <span className="text-gray-400 font-bold">-</span>
                               ) : (
                                 <span className={`badge ${badgeClass}`}>{cell}</span>
                               )}

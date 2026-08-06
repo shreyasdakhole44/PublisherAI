@@ -61,6 +61,9 @@ def generate_markdown(report: UnifiedTrustReport) -> str:
     # Section 7
     if hasattr(report, 'section_7_version_matrix') and report.section_7_version_matrix:
         s7 = report.section_7_version_matrix
+        if isinstance(s7, dict):
+            from scoring.schema import Section7_VersionMatrix
+            s7 = Section7_VersionMatrix(**s7)
         md.append("\n## Section 7: Version Comparison Matrix & Scoring")
         md.append(f"**{s7.rationale}**\n")
         
@@ -72,14 +75,17 @@ def generate_markdown(report: UnifiedTrustReport) -> str:
         for row in s7.rows:
             cells = [row.label]
             for v in s7.versions:
-                cells.append(row.cells.get(v, "—"))
+                cells.append(row.cells.get(v, "-"))
             md.append("| " + " | ".join(cells) + " |")
             
     # Section 8
     if hasattr(report, 'section_8_layout_formatting') and report.section_8_layout_formatting:
         s8 = report.section_8_layout_formatting
+        if isinstance(s8, dict):
+            from layout_diff.schema import Section8_LayoutFormatting
+            s8 = Section8_LayoutFormatting(**s8)
         md.append("\n## Section 8: Layout & Formatting Differences")
-        md.append("> *These are layout/formatting differences only — they do not affect tracked corrections or content accuracy, shown here for production/typesetting QA purposes.*\n")
+        md.append("> *These are layout/formatting differences only - they do not affect tracked corrections or content accuracy, shown here for production/typesetting QA purposes.*\n")
         
         if s8.findings:
             md.append("| Version | Page | Field | Baseline | This Version | Change |")

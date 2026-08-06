@@ -38,6 +38,9 @@ class Section5_HumanReviewQueue(BaseModel):
 class Section6_EvidenceAndConfidence(BaseModel):
     audit_trail: List[Dict[str, Any]]
 
+from scoring.schema import Section7_VersionMatrix
+from layout_diff.schema import Section8_LayoutFormatting
+
 class UnifiedTrustReport(BaseModel):
     report_id: str
     chain_id: str
@@ -48,8 +51,8 @@ class UnifiedTrustReport(BaseModel):
     section_4_recommendation: Section4_FinalFileRecommendation
     section_5_review_queue: Section5_HumanReviewQueue
     section_6_evidence: Section6_EvidenceAndConfidence
-    section_7_version_matrix: Any
-    section_8_layout_formatting: Any
+    section_7_version_matrix: Optional[Section7_VersionMatrix] = None
+    section_8_layout_formatting: Optional[Section8_LayoutFormatting] = None
 
 from models import DocumentModel
 from diff_engine.schema import ChainDiffReport

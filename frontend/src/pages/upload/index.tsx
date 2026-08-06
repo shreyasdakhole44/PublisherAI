@@ -386,24 +386,26 @@ export default function UploadPage() {
                 </a>
               </div>
               <div className="flex-1 w-full">
-                <div 
+                <input
+                  type="file"
+                  className="hidden"
+                  id="corrections-upload"
+                  accept=".csv,.json"
+                  onChange={(e) => {
+                    if (e.target.files && e.target.files.length > 0) {
+                      setCorrectionsFile(e.target.files[0]);
+                      e.target.value = '';
+                    }
+                  }}
+                />
+                <label 
+                  htmlFor="corrections-upload"
                   className={cn(
-                    "border-2 border-dashed rounded-xl p-6 flex flex-col items-center justify-center text-center cursor-pointer transition-colors",
+                    "border-2 border-dashed rounded-xl p-6 flex flex-col items-center justify-center text-center cursor-pointer transition-colors w-full h-full",
                     correctionsFile ? "border-green-400 bg-green-50" : "border-slate-300 hover:border-indigo-400 hover:bg-indigo-50/50 bg-slate-50"
                   )}
                   onDragOver={(e) => e.preventDefault()}
                   onDrop={handleCorrectionsDrop}
-                  onClick={() => {
-                    const input = document.createElement('input');
-                    input.type = 'file';
-                    input.accept = '.csv,.json';
-                    input.onchange = (e: any) => {
-                      if (e.target.files && e.target.files.length > 0) {
-                        setCorrectionsFile(e.target.files[0]);
-                      }
-                    };
-                    input.click();
-                  }}
                 >
                   {correctionsFile ? (
                     <>
@@ -423,7 +425,7 @@ export default function UploadPage() {
                       <div className="text-xs text-slate-500 mt-1">or click to browse</div>
                     </>
                   )}
-                </div>
+                </label>
               </div>
             </div>
           </Card>

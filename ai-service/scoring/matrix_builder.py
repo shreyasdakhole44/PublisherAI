@@ -45,13 +45,13 @@ def generate_version_matrix(chain: List[DocumentModel], corrections_report: Corr
             if first_app_idx == -1 or idx < first_app_idx:
                 cells[vid] = "—"
             elif idx == first_app_idx:
-                cells[vid] = "? Uncertain" if is_uncertain else "✓ Applied"
+                cells[vid] = "Uncertain" if is_uncertain else "Applied"
             else:
                 # After first appearance
                 if is_present:
-                    cells[vid] = "? Uncertain" if is_uncertain else "✓ Retained"
+                    cells[vid] = "Uncertain" if is_uncertain else "Retained"
                 else:
-                    cells[vid] = "✗ Reverted"
+                    cells[vid] = "Reverted"
                     
         rows.append(VersionMatrixRow(
             row_id=item.correction_id,
@@ -102,7 +102,7 @@ def generate_version_matrix(chain: List[DocumentModel], corrections_report: Corr
         for doc in chain[1:]:
             vid = doc.version_id
             if vid in v_present:
-                cells[vid] = "✓ Applied"
+                cells[vid] = "Applied"
                 confidences[vid] = 1.0
             else:
                 cells[vid] = "—"
@@ -146,14 +146,14 @@ def generate_version_matrix(chain: List[DocumentModel], corrections_report: Corr
         for r in rows:
             if r.row_type == "correction":
                 total += 1
-                if r.cells.get(vid) in ("✓ Applied", "✓ Retained"):
+                if r.cells.get(vid) in ("Applied", "Retained"):
                     resolved += 1
-                elif r.cells.get(vid) == "✗ Reverted":
+                if r.cells.get(vid) == "Reverted":
                     reverted += 1
                     
         unexplained = 0
         for r in rows:
-            if r.row_type == "change" and r.cells.get(vid) == "✓ Applied":
+            if r.row_type == "change" and r.cells.get(vid) == "Applied":
                 unexplained += 1
                 
         score_val = calculate_version_score(
