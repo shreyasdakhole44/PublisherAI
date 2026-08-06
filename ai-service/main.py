@@ -19,6 +19,13 @@ from models import DocumentModel
 
 app = FastAPI(title="PublisherTrust AI - Document Normalization")
 
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+@app.exception_handler(RequestValidationError)
+async def validation_exception_handler(request, exc):
+    print(f"OMG VALIDATION ERROR: {exc.errors()}")
+    return JSONResponse(status_code=400, content={"detail": str(exc.errors())})
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:5173"],

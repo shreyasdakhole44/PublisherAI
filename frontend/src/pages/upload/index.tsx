@@ -390,7 +390,7 @@ export default function UploadPage() {
                   type="file"
                   className="hidden"
                   id="corrections-upload"
-                  accept=".csv,.json"
+                  accept=".json"
                   onChange={(e) => {
                     if (e.target.files && e.target.files.length > 0) {
                       setCorrectionsFile(e.target.files[0]);
