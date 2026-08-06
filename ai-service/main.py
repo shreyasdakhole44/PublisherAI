@@ -1,7 +1,14 @@
-from fastapi import FastAPI, UploadFile, File, Form, HTTPException
+from fastapi import FastAPI, UploadFile, File, Form, HTTPException, Header, Depends
 from fastapi.middleware.cors import CORSMiddleware
-from typing import List, Optional
+from fastapi.responses import StreamingResponse
+from pydantic import BaseModel
+from typing import List, Optional, Dict, Any
 import json
+
+from database import init_db, save_report, get_report, save_chat_message, get_chat_history
+from assistant.service import generate_chat_response, check_rate_limit
+
+init_db()
 
 from extractors.docx_extractor import DocxExtractor
 from extractors.pdf_extractor import PdfExtractor
@@ -176,7 +183,8 @@ from layout_extractors.schema import LayoutModel
 @app.post("/pipeline/run", response_model=UnifiedTrustReport)
 async def run_pipeline_endpoint(
     files: List[UploadFile] = File(...),
-    corrections_file: Optional[UploadFile] = File(None)
+    corrections_file: Optional[UploadFile] = File(None),
+    x_user_id: str = Header(default="anonymous")
 ):
     corrections = []
     if corrections_file:
@@ -259,7 +267,65 @@ async def run_pipeline_endpoint(
         version_matrix_report=generate_version_matrix(chain, corr_report),
         layout_diff_report=diff_layouts(layout_chain)
     )
-    return build_trust_report(rep_req)
+    report = build_trust_report(rep_req)
+    save_report(report.report_id, x_user_id, json.loads(report.json()))
+    return report
+
+def verify_owner(report_id: str, x_user_id: str = Header(default="anonymous")) -> dict:
+    report_row = get_report(report_id)
+    if not report_row or report_row["owner_id"] != x_user_id:
+        raise HTTPException(status_code=403, detail="Forbidden / Report not found")
+    return report_row["data"]
+
+@app.post("/reports/{report_id}/assistant/brief")
+async def assistant_brief(report_id: str, report_data: dict = Depends(verify_owner), x_user_id: str = Header(default="anonymous")):
+    try:
+        check_rate_limit(x_user_id, report_id)
+    except Exception as e:
+        raise HTTPException(status_code=429, detail=str(e))
+        
+    history = []
+    
+    def event_stream():
+        full_content = ""
+        try:
+            for chunk in generate_chat_response(report_data, history, new_message=None):
+                full_content += chunk
+                yield f"data: {json.dumps({'content': chunk})}\n\n"
+            save_chat_message(report_id, "assistant", full_content)
+        except Exception as e:
+            yield f"data: {json.dumps({'error': str(e)})}\n\n"
+            
+    return StreamingResponse(event_stream(), media_type="text/event-stream")
+
+class ChatRequest(BaseModel):
+    message: str
+    history: List[Dict[str, str]]
+
+@app.post("/reports/{report_id}/assistant/chat")
+async def assistant_chat(report_id: str, req: ChatRequest, report_data: dict = Depends(verify_owner), x_user_id: str = Header(default="anonymous")):
+    try:
+        check_rate_limit(x_user_id, report_id)
+    except Exception as e:
+        raise HTTPException(status_code=429, detail=str(e))
+        
+    save_chat_message(report_id, "user", req.message)
+    
+    def event_stream():
+        full_content = ""
+        try:
+            for chunk in generate_chat_response(report_data, req.history, req.message):
+                full_content += chunk
+                yield f"data: {json.dumps({'content': chunk})}\n\n"
+            save_chat_message(report_id, "assistant", full_content)
+        except Exception as e:
+            yield f"data: {json.dumps({'error': str(e)})}\n\n"
+            
+    return StreamingResponse(event_stream(), media_type="text/event-stream")
+
+@app.get("/reports/{report_id}/assistant/history")
+async def assistant_history(report_id: str, report_data: dict = Depends(verify_owner)):
+    return get_chat_history(report_id)
 
 @app.post("/export/pdf")
 async def export_pdf_endpoint(report: UnifiedTrustReport):

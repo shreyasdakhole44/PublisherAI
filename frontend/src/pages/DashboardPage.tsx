@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Download, FileText, FileCode, CheckCircle, AlertTriangle, ChevronDown, ChevronUp } from 'lucide-react';
+import { ReportAssistant } from '../components/ReportAssistant';
 
 const ExpandableText = ({ text, maxLength = 150 }: { text: string, maxLength?: number }) => {
   const [expanded, setExpanded] = useState(false);
@@ -490,6 +491,9 @@ export function DashboardPage() {
           )}
         </div>
       </div>
+
+      {/* AI Assistant Chat Panel */}
+      <ReportAssistant reportId={report.report_id} />
     </div>
   );
 }
