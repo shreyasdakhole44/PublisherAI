@@ -33,18 +33,28 @@ export const Faq = () => {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
 
   return (
-    <section className="py-24 bg-white">
-      <div className="container mx-auto px-6 max-w-3xl">
-        <h2 className="text-3xl font-bold text-center text-slate-900 mb-12">Frequently Asked Questions</h2>
+    <section className="py-24 bg-white relative">
+      <div className="container mx-auto px-6 max-w-4xl relative z-10">
+        <div className="text-center mb-16">
+          <h2 className="text-4xl font-extrabold text-gray-900 mb-4 tracking-tight">Frequently Asked Questions</h2>
+          <p className="text-xl text-gray-600 font-light">Everything you need to know about PublisherTrust AI.</p>
+        </div>
         <div className="space-y-4">
           {faqs.map((faq, idx) => (
-            <div key={idx} className="border border-slate-200 rounded-lg overflow-hidden">
+            <motion.div 
+              key={idx} 
+              initial={{ opacity: 0, y: 10 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: idx * 0.1 }}
+              className="border border-gray-200 rounded-2xl overflow-hidden hover:border-brand-300 transition-colors bg-white shadow-sm"
+            >
               <button 
-                className="w-full px-6 py-4 flex justify-between items-center bg-slate-50 hover:bg-slate-100 transition-colors text-left"
+                className="w-full px-8 py-6 flex justify-between items-center bg-white transition-colors text-left group"
                 onClick={() => setOpenIndex(openIndex === idx ? null : idx)}
               >
-                <span className="font-medium text-slate-900">{faq.q}</span>
-                <ChevronDown className={`w-5 h-5 text-slate-500 transition-transform ${openIndex === idx ? 'rotate-180' : ''}`} />
+                <span className={`font-semibold text-lg transition-colors ${openIndex === idx ? 'text-brand-600' : 'text-gray-900 group-hover:text-brand-600'}`}>{faq.q}</span>
+                <ChevronDown className={`w-6 h-6 text-gray-400 transition-transform duration-300 ${openIndex === idx ? 'rotate-180 text-brand-600' : 'group-hover:text-brand-600'}`} />
               </button>
               <AnimatePresence>
                 {openIndex === idx && (
@@ -54,13 +64,13 @@ export const Faq = () => {
                     exit={{ height: 0, opacity: 0 }}
                     className="overflow-hidden"
                   >
-                    <div className="p-6 text-slate-600 bg-white border-t border-slate-200">
+                    <div className="px-8 pb-6 text-gray-600 leading-relaxed font-light">
                       {faq.a}
                     </div>
                   </motion.div>
                 )}
               </AnimatePresence>
-            </div>
+            </motion.div>
           ))}
         </div>
       </div>

@@ -1,1 +1,40 @@
 @import "tailwindcss";
+
+@theme {
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-heading: 'Outfit', system-ui, sans-serif;
+  
+  --color-brand-50: #f5f3ff;
+  --color-brand-100: #ede9fe;
+  --color-brand-200: #ddd6fe;
+  --color-brand-300: #c4b5fd;
+  --color-brand-400: #a78bfa;
+  --color-brand-500: #8b5cf6;
+  --color-brand-600: #7c3aed;
+  --color-brand-700: #6d28d9;
+  --color-brand-800: #5b21b6;
+  --color-brand-900: #4c1d95;
+  --color-brand-950: #2e1065;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: #fafafa;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-heading);
+}
+
+.mesh-bg {
+  background-color: #ffffff;
+  background-image: radial-gradient(at 20% 0%, hsla(253, 100%, 94%, 1) 0, transparent 50%), 
+              radial-gradient(at 80% 10%, hsla(225, 100%, 92%, 1) 0, transparent 50%), 
+              radial-gradient(at 50% 50%, hsla(339, 100%, 95%, 1) 0, transparent 60%);
+}
+
+.text-gradient {
+  background: linear-gradient(135deg, var(--color-brand-400), var(--color-brand-600));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}

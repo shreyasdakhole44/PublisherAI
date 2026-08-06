@@ -34,6 +34,9 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+from auth import router as auth_router
+app.include_router(auth_router)
+
 @app.post("/normalize", response_model=DocumentModel)
 async def normalize_document(
     file: UploadFile = File(...),
