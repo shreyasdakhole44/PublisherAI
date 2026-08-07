@@ -26,9 +26,22 @@ async def validation_exception_handler(request, exc):
     print(f"OMG VALIDATION ERROR: {exc.errors()}")
     return JSONResponse(status_code=400, content={"detail": str(exc.errors())})
 
+@app.exception_handler(Exception)
+async def global_exception_handler(request, exc):
+    import traceback
+    print("GLOBAL UNHANDLED ERROR:")
+    traceback.print_exc()
+    return JSONResponse(status_code=500, content={"detail": f"Internal Server Error: {str(exc)}"})
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
+    allow_origins=[
+        "http://localhost:5173",
+        "http://localhost:5174",
+        "http://127.0.0.1:5173",
+        "http://127.0.0.1:5174",
+    ],
+    allow_origin_regex=r"http://(localhost|127\.0\.0\.1)(:\d+)?",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -199,11 +212,37 @@ async def run_pipeline_endpoint(
     corrections = []
     if corrections_file:
         corr_bytes = await corrections_file.read()
-        try:
-            corr_json = json.loads(corr_bytes.decode('utf-8'))
-            corrections = [CorrectionInput(**c) for c in corr_json]
-        except json.JSONDecodeError:
-            raise HTTPException(status_code=400, detail="The uploaded corrections_list.json is empty or invalid JSON.")
+        if corr_bytes and corr_bytes.strip():
+            try:
+                corr_json = json.loads(corr_bytes.decode('utf-8'))
+                raw_list = []
+                if isinstance(corr_json, dict):
+                    raw_list = corr_json.get("corrections") or corr_json.get("items") or corr_json.get("data") or []
+                elif isinstance(corr_json, list):
+                    raw_list = corr_json
+
+                for idx, item in enumerate(raw_list):
+                    if isinstance(item, dict):
+                        corr_id = str(item.get("id") or f"C{idx+1}")
+                        desc = str(item.get("description") or item.get("text") or item.get("target_text") or f"Correction {corr_id}")
+                        target = str(item.get("target_text") or item.get("text") or item.get("target") or desc)
+                        context = item.get("context_hint")
+                        corrections.append(CorrectionInput(
+                            id=corr_id,
+                            description=desc,
+                            target_text=target,
+                            context_hint=str(context) if context else None
+                        ))
+                    elif isinstance(item, str):
+                        corrections.append(CorrectionInput(
+                            id=f"C{idx+1}",
+                            description=item,
+                            target_text=item
+                        ))
+            except json.JSONDecodeError:
+                raise HTTPException(status_code=400, detail="The uploaded corrections_list.json is empty or invalid JSON.")
+            except Exception as e:
+                print(f"Error parsing corrections_file: {e}")
     
     chain = []
     layout_chain = []
