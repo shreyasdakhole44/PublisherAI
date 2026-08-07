@@ -6,8 +6,8 @@ import { runPipeline } from '../lib/api';
 
 export function UploadPage() {
   const navigate = useNavigate();
-  const [files, setFiles] = useState<(window.File | null)[]>([null, null, null, null, null]);
-  const [correctionsFile, setCorrectionsFile] = useState<window.File | null>(null);
+  const [files, setFiles] = useState<(File | null)[]>([null, null, null, null, null]);
+  const [correctionsFile, setCorrectionsFile] = useState<File | null>(null);
   const [processing, setProcessing] = useState(false);
   const [step, setStep] = useState(0);
   const [activeFileIndex, setActiveFileIndex] = useState<number | null>(null);
@@ -24,7 +24,7 @@ export function UploadPage() {
     "Generating Trust Report..."
   ];
 
-  const validateDocx = async (file: window.File): Promise<boolean> => {
+  const validateDocx = async (file: File): Promise<boolean> => {
     if (!file.name.toLowerCase().endsWith('.docx')) return true;
     return new Promise((resolve) => {
       const reader = new FileReader();
@@ -100,7 +100,7 @@ export function UploadPage() {
   const mostRecentIndex = [...files].reduce((acc, curr, idx) => curr !== null ? idx : acc, -1);
 
   const handleRunPipeline = async () => {
-    const validFiles = files.filter(f => f !== null) as window.File[];
+    const validFiles = files.filter(f => f !== null) as File[];
     if (validFiles.length === 0) {
         alert("Please upload at least one version chain file.");
         return;

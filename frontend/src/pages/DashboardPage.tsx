@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Download, FileText, FileCode, CheckCircle, AlertTriangle, ChevronDown, ChevronUp } from 'lucide-react';
 import { ReportAssistant } from '../components/ReportAssistant';
+import { API_URL } from '../lib/api';
 
 const ExpandableText = ({ text, maxLength = 150 }: { text: string, maxLength?: number }) => {
   const [expanded, setExpanded] = useState(false);
@@ -39,7 +40,7 @@ export function DashboardPage() {
       downloadAnchorNode.remove();
     } else {
       try {
-        const response = await fetch(`http://localhost:8000/reports/${report.report_id}/export/${format}`, {
+        const response = await fetch(`${API_URL}/reports/${report.report_id}/export/${format}`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(report)

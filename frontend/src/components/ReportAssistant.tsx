@@ -3,6 +3,7 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { Send, Bot, User, Loader2, AlertCircle } from 'lucide-react';
 import { Card } from './ui/card';
+import { API_URL } from '../lib/api';
 
 interface Message {
   role: 'assistant' | 'user';
@@ -20,7 +21,6 @@ export function ReportAssistant({ reportId }: ReportAssistantProps) {
   const [errorState, setErrorState] = useState<'429' | '403' | 'other' | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const userId = localStorage.getItem('session_id') || 'demo-user-123';
-  const API_URL = 'http://localhost:8000';
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
