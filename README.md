@@ -71,15 +71,11 @@ MLFLOW_EXPERIMENT_NAME=/Users/your-email/publishertrust
 
 ## IBM Bob usage
 
-<!-- Fill this in with what you actually did in IBM Bob, then delete this comment. -->
 
-| Task given to IBM Bob | What it produced | What I changed or accepted |
-|---|---|---|
-| ADD | ADD | ADD |
 
-**Proof:** add screenshots to `docs/bob/` and link them here.
+**Proof:** 
+<img width="1246" height="832" alt="ibmbob" src="https://github.com/user-attachments/assets/62b11e39-9c90-4782-ad37-3dd01a70e88c" />
 
-![IBM Bob session](docs/bob/session-1.png)
 
 ## 🚀 Setup
 
