@@ -1,106 +1,129 @@
-# PublisherTrust AI 2.0
+<div align="center">
 
-PublisherTrust AI is a cutting-edge **Editorial Trust Engine** designed for modern publishers. It allows editorial teams to perform a mathematically proven semantic diff across entirely different document formats (e.g., comparing a manuscript DOCX against a typeset PDF), ensuring that no textual corrections are accidentally dropped or altered during the layout and publication process.
+<img src="docs/logo.svg" alt="PublisherTrust AI logo" width="460">
 
-## 🌟 Key Features
+### Every correction, verified from manuscript to final layout
 
-*   **Semantic Diff Engine:** Unlike basic character-based comparison tools, our engine parses and normalizes structural data, allowing you to directly compare DOCX, PDF, EPUB, and IDML formats. It ignores superficial formatting changes (like pagination or hyphenation) and flags only true textual discrepancies.
-*   **MongoDB Atlas Authentication:** Secure login and registration flows backed by MongoDB Atlas. Features encrypted password storage using bcrypt and secure 24-hour JSON Web Token (JWT) sessions.
-*   **Premium Modern Interface:** A stunning, highly responsive frontend built with React, Tailwind CSS 4, and Framer Motion. Features mesh gradients, bento-box layouts, and glassmorphic UI elements.
-*   **Live Trace Timeline:** Instantly review the entire history of an editorial change. Accept, retain, or revert corrections with a single click.
+![Python](https://img.shields.io/badge/Python-3.10+-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
+![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
+![Databricks](https://img.shields.io/badge/Databricks-MLflow-FF3621?logo=databricks&logoColor=white)
+![License](https://img.shields.io/badge/License-MIT-green)
 
-## 🏗️ Architecture & Tech Stack
+</div>
 
-The project is structured as a monolithic repository containing two main decoupled components: the FastAPI backend service and the React frontend client.
+Submitted to the **STACK TRACE Zone Open Source Challenge**, .NET Conf Amravati co-hosted with DevConf Amravati. Individual entry by **Shreyas Prakash Dakhole**.
 
-### Backend (`/ai-service`)
-*   **Framework:** FastAPI (Python)
-*   **Database:** MongoDB Atlas (accessed asynchronously via `motor`)
-*   **Authentication:** JWT (JSON Web Tokens), `passlib`, `bcrypt`
-*   **Parsing/Processing:** `python-docx`, `PyMuPDF`, Custom AST Normalizers
+**Live demo:** ADD_DEMO_LINK
 
-### Frontend (`/frontend`)
-*   **Framework:** React 18, TypeScript, Vite
-*   **Routing:** React Router v6
-*   **Styling:** Tailwind CSS 4 (via `@theme` directives and custom mesh-gradient utilities)
-*   **Animations:** Framer Motion
-*   **Icons:** Lucide-React
-*   **State Management:** React Context API (`AuthContext`)
+## 🎯 Problem
 
-## 📂 Project Structure
+A book or article passes through several files (DOCX, PDF, EPUB, IDML). A correction made in one version can be silently lost or altered in the next, and manual proofreading across formats is slow.
 
-```text
-PublisherTrust AI/
-├── ai-service/                # Backend API service
-│   ├── auth.py                # JWT Auth, MongoDB connection, login/register routes
-│   ├── database.py            # SQLite schema for Chat/Report storage
-│   ├── main.py                # FastAPI entry point & Diff Engine endpoints
-│   ├── extractors/            # Format parsers (DOCX, PDF, EPUB, IDML)
-│   ├── diff_engine/           # Core semantic comparison algorithms
-│   └── normalization/         # Document AST normalization pipeline
-│
-├── frontend/                  # React User Interface
-│   ├── src/
-│   │   ├── components/        # Reusable UI components (Cards, Buttons, Badges)
-│   │   ├── context/           # Global React Contexts (AuthContext)
-│   │   ├── pages/             # Application pages
-│   │   │   ├── landing/       # Premium Marketing / Landing Page
-│   │   │   ├── auth/          # Login & Registration Page
-│   │   │   ├── upload/        # Secure document upload & diff UI
-│   │   │   └── DashboardPage/ # User timeline and review queue
-│   │   ├── lib/               # Utility functions and API clients
-│   │   ├── App.tsx            # Application routing (Protected Routes)
-│   │   └── index.css          # Tailwind 4 configurations and mesh gradients
-│   └── package.json
-└── README.md
+## ✨ Features
+
+- **Cross-format comparison:** parses DOCX, PDF, EPUB and IDML into a common structure, then aligns the text semantically. Raw `.indd` files must be exported to IDML first.
+- **Correction tracking:** follows intended fixes across a chain of versions.
+- **Confidence scoring:** rates matches and flags exceptions for review.
+- **Competing finals:** compares candidate final files against a baseline.
+- **Trust reports:** generates reports with PDF and HTML export.
+- **AI assistant:** report briefing and chat using Llama 3.1 8B through NVIDIA NIM.
+- **Authentication:** MongoDB Atlas, bcrypt password hashing and JWT sessions.
+
+## ⚙️ How it works
+
+```mermaid
+flowchart LR
+  A[DOCX / PDF / EPUB / IDML] --> B[Extraction] --> C[Semantic diff] --> D[Correction tracking]
+  D --> E[Confidence scoring] --> F[Final comparison] --> G[Trust report]
+  G -. metrics .-> H[(Databricks MLflow)]
 ```
 
-## 🚀 Setup & Run Instructions
+See [WALKTHROUGH.md](WALKTHROUGH.md) for details.
 
-To run this project locally, you will need to start both the backend FastAPI server and the frontend Vite development server.
+## 🛠️ Tech stack
 
-### 1. Backend Setup (`ai-service`)
+| Layer | Technologies |
+|---|---|
+| Backend | Python, FastAPI, python-docx, PyMuPDF, scikit-learn |
+| Data | MongoDB Atlas (users), SQLite (reports and chat) |
+| Frontend | React 19, TypeScript, Vite, React Router 7, Tailwind CSS 4, Framer Motion |
+| AI | NVIDIA NIM |
+| Observability | Databricks Managed MLflow |
 
-Ensure you have Python 3.10+ installed.
+## 🧱 Databricks integration
+
+PublisherTrust AI uses **Managed MLflow on Databricks** (`ai-service/databricks_tracking.py`):
+
+- **Pipeline tracking:** each `/pipeline/run` logs file count, duration, corrections, meaningful diffs, suppressed layout diffs and pending review items.
+- **LLM tracing:** `mlflow.openai.autolog()` traces the assistant's calls, including prompts and responses.
+
+Tracking is optional. Add these to `ai-service/.env`:
+
+```
+DATABRICKS_HOST=https://your-workspace.cloud.databricks.com
+DATABRICKS_TOKEN=your_access_token
+MLFLOW_EXPERIMENT_NAME=/Users/your-email/publishertrust
+```
+
+**Proof:** add your own screenshots as `docs/databricks/runs.png` and `docs/databricks/traces.png`, then link them here.
+
+## IBM Bob usage
+
+<!-- Fill this in with what you actually did in IBM Bob, then delete this comment. -->
+
+| Task given to IBM Bob | What it produced | What I changed or accepted |
+|---|---|---|
+| ADD | ADD | ADD |
+
+**Proof:** add screenshots to `docs/bob/` and link them here.
+
+![IBM Bob session](docs/bob/session-1.png)
+
+## 🚀 Setup
+
+Requires Python 3.10+ and Node.js 20.19+ or 22.12+.
+
+### Backend
 
 ```bash
-# Navigate to the backend directory
 cd ai-service
-
-# (Optional but recommended) Create and activate a virtual environment
 python -m venv venv
 # Windows: venv\Scripts\activate
-# Mac/Linux: source venv/bin/activate
-
-# Install all Python dependencies
+# macOS/Linux: source venv/bin/activate
 pip install -r requirements.txt
-
-# Start the FastAPI development server
 uvicorn main:app --reload --port 8000
 ```
-*The backend will run at `http://localhost:8000`. You can access the auto-generated Swagger documentation at `http://localhost:8000/docs`.*
 
-### 2. Frontend Setup (`frontend`)
+Create `ai-service/.env` before starting:
 
-Ensure you have Node.js 18+ installed.
+```
+MONGO_URI=your_mongodb_connection_string
+SECRET_KEY=a_long_random_string
+NVIDIA_API_KEY=your_nvidia_api_key
+```
+
+API docs: http://localhost:8000/docs
+
+### Frontend
 
 ```bash
-# Open a new terminal and navigate to the frontend directory
 cd frontend
-
-# Install Node.js dependencies
 npm install
-
-# Start the Vite development server
 npm run dev
 ```
-*The frontend will run at `http://localhost:5173`. Open this URL in your browser to view the application.*
 
-## 🔒 Environment Variables & Secrets
-Currently, the MongoDB Atlas connection string is directly embedded in `ai-service/auth.py`. Before deploying to a production environment, ensure this is moved to a secure `.env` file and parsed using `pydantic-settings` or `os.environ`.
+Open http://localhost:5173. To use a deployed backend, set `VITE_API_URL`.
 
-## 🤝 Contributing
-1. Create a feature branch (`git checkout -b feature/amazing-feature`)
-2. Commit your changes (`git commit -m 'feat: Add amazing feature'`)
-3. Push to the branch (`git push origin feature/amazing-feature`)
-4. Open a Pull Request
+### Tests
+
+```bash
+cd ai-service
+pytest tests
+```
+
+Sample documents are in `ai-service/demo_files/`.
+
+## 📄 License
+
+Released under the [MIT License](LICENSE).
