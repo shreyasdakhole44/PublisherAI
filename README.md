@@ -59,15 +59,15 @@ PublisherTrust AI uses **Managed MLflow on Databricks** (`ai-service/databricks_
 - **Pipeline tracking:** each `/pipeline/run` logs file count, duration, corrections, meaningful diffs, suppressed layout diffs and pending review items.
 - **LLM tracing:** `mlflow.openai.autolog()` traces the assistant's calls, including prompts and responses.
 
-Tracking is optional. Add these to `ai-service/.env`:
 
-```
-DATABRICKS_HOST=https://your-workspace.cloud.databricks.com
-DATABRICKS_TOKEN=your_access_token
+DATABRICKS_HOST=https://PublisherAI.cloud.databricks.com
+DATABRICKS_TOKEN=ahske234hsjjeskjnjs
 MLFLOW_EXPERIMENT_NAME=/Users/your-email/publishertrust
 ```
 
-**Proof:** add your own screenshots as `docs/databricks/runs.png` and `docs/databricks/traces.png`, then link them here.
+**Proof:** 
+<img width="1919" height="1007" alt="databricks" src="https://github.com/user-attachments/assets/0b15f0da-f52d-41dd-94e3-b9d43bbc85a4" />
+
 
 ## IBM Bob usage
 
