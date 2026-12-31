@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src=""C:\Users\Shreyas_Dakhole\Documents\prpote\publish.png"" alt="PublisherTrust AI logo" width="460">
+<img src="C:\Users\Shreyas_Dakhole\Documents\prpote\publish.png" alt="PublisherTrust AI logo" width="460">
 
 ### Every correction, verified from manuscript to final layout
 
