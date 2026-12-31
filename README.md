@@ -1,6 +1,7 @@
 <div align="center">
 
-<img src="C:\Users\Shreyas_Dakhole\Documents\prpote\publish.png" alt="PublisherTrust AI logo" width="460">
+
+<img width="429" height="119" alt="publish" src="https://github.com/user-attachments/assets/810ebdc2-3149-4c49-8638-560e6ee5ef6d" />
 
 ### Every correction, verified from manuscript to final layout
 
