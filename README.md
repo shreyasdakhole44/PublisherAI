@@ -15,7 +15,7 @@
 
 Submitted to the **STACK TRACE Zone Open Source Challenge**, .NET Conf Amravati co-hosted with DevConf Amravati. Individual entry by **Shreyas Prakash Dakhole**.
 
-**Live demo:** ADD_DEMO_LINK
+**Live demo:** (https://publisherai.netlify.app/)
 
 ## 🎯 Problem
 
