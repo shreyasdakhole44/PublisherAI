@@ -63,7 +63,7 @@ PublisherTrust AI uses **Managed MLflow on Databricks** (`ai-service/databricks_
 DATABRICKS_HOST=https://PublisherAI.cloud.databricks.com
 DATABRICKS_TOKEN=ahske234hsjjeskjnjs
 MLFLOW_EXPERIMENT_NAME=/Users/your-email/publishertrust
-```
+
 
 **Proof:** 
 <img width="1919" height="1007" alt="databricks" src="https://github.com/user-attachments/assets/0b15f0da-f52d-41dd-94e3-b9d43bbc85a4" />
@@ -90,7 +90,7 @@ python -m venv venv
 # macOS/Linux: source venv/bin/activate
 pip install -r requirements.txt
 uvicorn main:app --reload --port 8000
-```
+`
 
 Create `ai-service/.env` before starting:
 
